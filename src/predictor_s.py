@@ -389,9 +389,9 @@ class DemographicPredictor(LightningModule):
 
         self.log("acc/test", self.test_acc, on_epoch=True)
 
-    def training_step_end(self, step_output):
+    def on_train_batch_end(self, outputs, batch, batch_idx):
+        # `training_step_end` was removed in Lightning 2.0; update the EMA teacher after each batch instead.
         self.teacher.ema_update(self.parameters())
-        return
 
     def configure_optimizers(self):
         optim = Adam(self.student.parameters(), self.lr)

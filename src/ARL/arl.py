@@ -44,9 +44,9 @@ class ARL(LightningModule):
 
         self.loss = nn.BCEWithLogitsLoss()
 
-        self.train_acc = Accuracy(task="binary", multiclass=False)
-        self.val_acc = Accuracy(task="binary", multiclass=False)
-        self.test_acc = Accuracy(task="binary", multiclass=False) 
+        self.train_acc = Accuracy(task="binary")
+        self.val_acc = Accuracy(task="binary")
+        self.test_acc = Accuracy(task="binary") 
         self.dp = DemParityMetric() 
         self.dp_train = DemParityMetric()
 
@@ -109,21 +109,21 @@ class ARL(LightningModule):
         #self.logger.experiment['adversary_weights'].append(adversary_weights)
 
         
-        self.toggle_optimizer(optim_learner, 0) 
+        self.toggle_optimizer(optim_learner) 
         self.manual_backward(loss)
         optim_learner.step()
         optim_learner.zero_grad()
-        self.untoggle_optimizer(0) 
+        self.untoggle_optimizer(optim_learner) 
 
 
         avd_loss = self.adv_loss(logits.detach(), y, adversary_weights)
 
         if self.current_epoch > self.pretrain_steps:
-            self.toggle_optimizer(optim_adv, 1) 
+            self.toggle_optimizer(optim_adv) 
             self.manual_backward(avd_loss) 
             optim_adv.step()
             optim_learner.zero_grad()
-            self.untoggle_optimizer(1) 
+            self.untoggle_optimizer(optim_adv) 
         
         self.log("arl/adv_loss", avd_loss)
         self.train_acc.update(logits, y.long())

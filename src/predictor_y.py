@@ -32,9 +32,9 @@ class Classifier(LightningModule):
         self.loss = nn.BCEWithLogitsLoss() 
 
         # metrics to logged 
-        self.train_acc = Accuracy(task="binary", multiclass=False)
-        self.val_acc = Accuracy(task="binary", multiclass=False)
-        self.test_acc = Accuracy(task="binary", multiclass=False) 
+        self.train_acc = Accuracy(task="binary")
+        self.val_acc = Accuracy(task="binary")
+        self.test_acc = Accuracy(task="binary") 
         self.dp = DemParityMetric()
 
         self.dp_test = DemParityMetric()

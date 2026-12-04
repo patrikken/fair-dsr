@@ -30,8 +30,9 @@ import mpi4py.rc
 from mpi4py import MPI
 import os
 from helper import get_base_models
-from mapie.classification import MapieClassifier
+from mapie.classification import SplitConformalClassifier
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 import random
 
 parser = ArgumentParser()
@@ -40,8 +41,8 @@ parser.add_argument(
     "--fair_metric",
     type=str,
     default="dp",
-    choices=["dp", "eod", "eodds"],
-    help="Fairness metric. `dp`, `eod`, `eodds`",
+    choices=["dp", "eop", "eodds"],
+    help="Fairness metric. `dp`, `eop`, `eodds`",
 )
 
 parser.add_argument(
@@ -56,15 +57,15 @@ parser.add_argument(
     "--sensitive_feature_type",
     type=str,
     default="clean",
-    choices=["clean", "ours", "predicted"],
-    help="Use clean or predicted sensitive features. `clean`, `ours` or `predicted`",
+    choices=["clean", "ours", "cp", "predicted"],
+    help="Use clean or predicted sensitive features. `clean`, `ours`, `cp` or `predicted`",
 )
 
 parser.add_argument(
     "--dataset",
     type=str,
     default="adult",
-    choices=["compas_race", "lsac_sex", "celeba", "celeba_attract"],
+    choices=["adult", "new_adult", "compas_race", "lsac_sex", "celeba", "celeba_attract"],
     help="The dataset to be used",
 )
 
@@ -87,6 +88,12 @@ parser.add_argument(
     type=float,
     default=0.05,
     help="The value of the parameter alpha controlling the coverage of the prediction set",
+)
+
+parser.add_argument(
+    "--use_uncertain",
+    action="store_true",
+    help="Append `_uncertain` to the output file name",
 )
 
 parser.add_argument("--seed", type=int, default=1, help="Seed number")
@@ -225,19 +232,24 @@ if arg.sensitive_feature_type == "cp":
     s_pred_proba = clf.predict_proba(X_train)
     s_pred_proba_max = np.max(s_pred_proba, axis=1)
 
-    calib = CalibratedClassifierCV(estimator=clf, method="sigmoid", cv="prefit")
+    # `cv="prefit"` was removed in scikit-learn 1.8; FrozenEstimator keeps `clf` as already fitted.
+    calib = CalibratedClassifierCV(estimator=FrozenEstimator(clf), method="sigmoid")
     X_c1, X_c2, s_c1, s_c2 = train_test_split(
         X_train[val_idx, :], s_train[val_idx], test_size=0.5
     )
     calib.fit(X_c1, s_c1)
 
-    mapie_clf = MapieClassifier(
-        estimator=calib, method="lac", cv="prefit", random_state=42
+    # MAPIE >= 1.0 API: `confidence_level` = 1 - alpha, `conformalize` replaces `fit` on the calibration split.
+    mapie_clf = SplitConformalClassifier(
+        estimator=calib,
+        confidence_level=1 - arg.cp_alpha,
+        conformity_score="lac",
+        prefit=True,
+        random_state=42,
     )
-    mapie_clf.fit(X_c2, s_c2)
+    mapie_clf.conformalize(X_c2, s_c2)
 
-    alpha = [arg.cp_alpha]
-    y_pred_score, y_ps_score = mapie_clf.predict(X_train, alpha=alpha)
+    y_pred_score, y_ps_score = mapie_clf.predict_set(X_train)
 
     certain_prediction_idx, _ = get_certainty_set(y_ps_score)
     s_train = y_pred_score[certain_prediction_idx]

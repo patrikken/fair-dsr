@@ -1,3 +1,5 @@
+"""PyTorch Lightning implementation of Fair classification via domain adaptation: A dual adversarial learning approach. Liang, Y. et al. 2023"""
+
 from pytorch_lightning import LightningModule
 import torch
 from torch import nn

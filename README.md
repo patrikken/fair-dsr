@@ -1,24 +1,36 @@
 
 # Fairness Under Demographic Scarce Regime
 
-This repository contains the code for the paper Fairness Under Demographic Scarce Regime (FairDSR). Demographic Scarce Regime refers to settings where demographic information (sensitive attribute) is not *fully* available.  The paper studies the properties of the sensitive attribute classifier that can affect the fairness-accuracy tradeoffs of the downstream classifier. The paper demonstrates that applying fairness constraints on samples with a lower uncertainty in the sensitive attributes provides better results in terms of fairness-accuracy tradeoffs. fairness-accuracy tredeoffs. 
+This repository contains the code for the paper Fairness Under Demographic Scarce Regime (FairDSR). Demographic Scarce Regime refers to settings where demographic information (sensitive attribute) is not *fully* available.  The paper studies the properties of the sensitive attribute classifier that can affect the fairness-accuracy tradeoffs of the downstream classifier. The paper demonstrates that applying fairness constraints on samples with a lower uncertainty in the sensitive attributes provides better results in terms of fairness-accuracy tradeoffs. 
 
+## Results overview
+
+![Accuracy vs. fairness violation for FairDSR and baselines](assets/results_overview.png)
+
+The figure shows the fairness–accuracy trade-off of the downstream classifier when sensitive attributes are only partially available. Each panel plots test accuracy (y-axis) against a fairness violation (x-axis, lower is fairer):
+
+* **Δ<sub>DP</sub>**: demographic parity violation
+* **Δ<sub>EOP</sub>**: equal opportunity violation
+* **Δ<sub>EOD</sub>**: equalized odds violation
+
+Each curve is obtained by varying the strength of the fairness constraint. The shaded areas show the variability across random seeds. The methods compared are:
+
+* **Unfair** (blue cross-hair): classifier trained without fairness constraints.
+* **Ground truth**: fairness constraints applied with the true sensitive attributes.
+* **Proxy-DNN / Proxy-KNN**: fairness constraints applied with sensitive attributes predicted by an MLP or a KNN-based attribute classifier.
+* **CGL**: confidence-based group label assignment ([Jung et al., 2022](https://arxiv.org/abs/2111.14581)).
+* **FairDSR (ours)**: fairness constraints applied only to samples whose predicted sensitive attribute has low uncertainty.
+
+Across all three fairness metrics, FairDSR gives the best trade-off: for a given level of fairness it reaches higher accuracy than the proxy baselines and CGL, and it even does better than applying the constraints with the ground-truth sensitive attributes. The gap is largest for equal opportunity and equalized odds. See the paper for results on the other datasets.
 
 ## Requirements
-The project requires the following Python packages:
+The code requires **Python 3.11 or later**. Install the dependencies with:
 
-* numpy
-* pandas
-* h5py
-* mpi4py
-* scikit-learn 
-* tensorflow 
-* folktables
-* fairlearn 
-* tensorboard
-* torchvision
+```
+pip install -r requirements.txt
+```
 
-other dependencies a located in [requiments.txt](./README.md) file
+All dependencies and their pinned versions are listed in [requirements.txt](./requirements.txt).
 
 ## Experiments on fair classification with different sensitive attributes baselines
 

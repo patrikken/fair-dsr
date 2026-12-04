@@ -5,7 +5,6 @@ from datasets import get_adult
 from predictor_s import DemographicPredictor
 from data_module import DataModelMissingSensitiveAtt
 from pytorch_lightning import LightningModule, Trainer
-from pytorch_lightning.loggers import NeptuneLogger
 import torch
 from datasets import get_datasets_tp
 

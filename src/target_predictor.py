@@ -5,7 +5,6 @@ from predictor_s import DemographicPredictor
 from predictor_y import Classifier
 from data_module import DataModelMissingSensitiveAtt, BaseDataModule
 from pytorch_lightning import LightningModule, Trainer
-from pytorch_lightning.loggers import NeptuneLogger
 import torch
 from datasets import get_datasets_tp
 import numpy as np
